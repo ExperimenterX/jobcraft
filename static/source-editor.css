@@ -1,0 +1,162 @@
+.app-header {
+  align-items: center;
+  background: linear-gradient(90deg, #16b396, #3cc7ac);
+  color: var(--brand-ink);
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  padding: 12px 24px;
+}
+
+.app-brand h1 {
+  color: var(--brand-ink);
+  font-size: 20px;
+  margin: 0;
+}
+
+.app-brand p {
+  color: #0d4a3c;
+  font-size: 12px;
+  margin: 2px 0 0;
+}
+
+.settings-menu {
+  position: relative;
+}
+
+.settings-menu > summary {
+  background: rgb(255 255 255 / 35%);
+  border: 1px solid rgb(4 40 31 / 25%);
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  list-style: none;
+  padding: 8px 12px;
+}
+
+.settings-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-menu > summary::after {
+  content: " ▾";
+}
+
+.settings-menu > summary:hover,
+.settings-menu[open] > summary {
+  background: rgb(255 255 255 / 60%);
+}
+
+.source-tools {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgb(15 23 42 / 22%);
+  display: grid;
+  min-width: 270px;
+  padding: 6px;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 20;
+}
+
+.source-tools button {
+  background: transparent;
+  border-radius: 6px;
+  color: var(--ink);
+  padding: 9px 10px;
+  text-align: left;
+}
+
+.source-tools button:hover {
+  background: var(--brand-soft);
+}
+
+.source-tools button span {
+  color: var(--muted);
+  display: block;
+  font: 11px Consolas, "Courier New", monospace;
+  margin-top: 2px;
+}
+
+.source-dialog-header button {
+  background: transparent;
+  border: 1px solid #cbd5e1;
+  color: #344054;
+  font-size: 12px;
+  padding: 8px 10px;
+}
+
+.source-dialog-header button:hover {
+  background: #f1f5f9;
+}
+
+.source-dialog {
+  border: 0;
+  border-radius: 8px;
+  box-shadow: 0 22px 70px rgb(15 23 42 / 30%);
+  color: #172033;
+  height: min(82vh, 780px);
+  max-height: 82vh;
+  max-width: min(1000px, calc(100vw - 32px));
+  padding: 20px;
+  width: 900px;
+}
+
+.source-dialog::backdrop {
+  background: rgb(15 23 42 / 58%);
+}
+
+.source-dialog-header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.source-dialog-header h2 {
+  font-size: 18px;
+  margin: 0;
+}
+
+.source-dialog-header p {
+  color: #687385;
+  font-size: 12px;
+  margin: 3px 0 0;
+}
+
+#source-content {
+  display: block;
+  font: 13px/1.5 Consolas, "Courier New", monospace;
+  height: calc(100% - 122px);
+  min-height: 220px;
+  resize: vertical;
+  tab-size: 2;
+  width: 100%;
+}
+
+.source-status {
+  color: #a12622;
+  font-size: 12px;
+  min-height: 18px;
+}
+
+.source-dialog-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+@media (max-width: 760px) {
+  .app-header {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 14px 16px;
+  }
+
+  .source-tools {
+    left: 0;
+    right: auto;
+  }
+}

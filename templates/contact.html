@@ -1,0 +1,7 @@
+{% macro contact_entries(contact) -%}
+{% if contact.email %}<span class="contact-entry"><a href="mailto:{{contact.email}}" data-field="contact.email">{{contact.email}}</a></span>{% endif %}
+{% if contact.phone %}<span class="contact-entry"><a href="tel:{{contact.phone}}" data-field="contact.phone">{{contact.phone}}</a></span>{% endif %}
+{% if contact.portfolio %}<span class="contact-entry"><a href="{{contact.portfolio}}" data-link="contact.portfolio" data-label="{{contact.portfolio|short_contact_url}}">{{contact.portfolio|short_contact_url}}</a></span>{% endif %}
+{% if contact.linkedin %}<span class="contact-entry"><a href="{{contact.linkedin}}" data-link="contact.linkedin" data-label="{{contact.linkedin|short_contact_url}}">{{contact.linkedin|short_contact_url}}</a></span>{% endif %}
+{% if contact.github %}<span class="contact-entry"><a href="{{contact.github}}" data-link="contact.github" data-label="{{contact.github|short_contact_url}}">{{contact.github|short_contact_url}}</a></span>{% endif %}
+{%- endmacro %}

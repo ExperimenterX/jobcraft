@@ -1,0 +1,25 @@
+# Secrets and personal data never go into an image
+.env
+.env.*
+data/
+prompts/
+resumes/
+*.docx
+*.pdf
+jobcraft-backup*.json
+
+# Not needed at run time
+.git
+.gitignore
+.gitattributes
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+node_modules
+README.md
+Dockerfile
+docker-compose.yml
+Caddyfile
+.dockerignore

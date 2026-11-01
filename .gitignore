@@ -1,0 +1,31 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# Personal data. The whole data/ folder is local only (the app reads nothing from it);
+# the shipped samples live in defaults/. Also never commit saved resumes or backups.
+data/
+resumes/
+*.docx
+*.pdf
+jobcraft-backup*.json
+
+# The author's own tuned prompts (the app reads defaults/ instead). Remove this line to publish them.
+prompts/

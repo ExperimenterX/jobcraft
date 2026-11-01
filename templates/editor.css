@@ -1,0 +1,127 @@
+/* Loaded only in the editable browser preview, never in exported PDFs. */
+[contenteditable] {
+  border-radius: 2px;
+  cursor: text;
+  outline: 1px solid transparent;
+  transition: outline-color 0.12s;
+}
+
+[contenteditable]:hover {
+  outline-color: #b7e6da;
+}
+
+[contenteditable]:focus {
+  outline: 2px solid #12a085;
+  outline-offset: 1px;
+}
+
+[data-field][contenteditable]:empty::before {
+  color: #98a2b3;
+  content: "empty";
+  font-style: italic;
+}
+
+.jc-delete {
+  background: #d92d20;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.3);
+  color: #fff;
+  cursor: pointer;
+  display: none;
+  font: 700 13px/18px Arial, sans-serif;
+  height: 18px;
+  padding: 0;
+  position: absolute;
+  text-align: center;
+  width: 18px;
+  z-index: 5;
+}
+
+.jc-delete.is-visible {
+  display: block;
+}
+
+.jc-delete-target {
+  background: rgba(217, 45, 32, 0.06);
+  outline: 2px dashed #d92d20 !important;
+  outline-offset: 1px;
+}
+
+.jc-handle {
+  background: #fff;
+  border: 1px solid #b7e6da;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.2);
+  color: #12a085;
+  cursor: grab;
+  display: none;
+  font: 700 13px/16px Arial, sans-serif;
+  height: 18px;
+  padding: 0;
+  position: absolute;
+  text-align: center;
+  touch-action: none;
+  width: 18px;
+  z-index: 5;
+}
+
+.jc-handle.is-visible {
+  display: block;
+}
+
+.jc-dragging {
+  opacity: 0.35;
+}
+
+.jc-drop-line {
+  background: #12a085;
+  border-radius: 2px;
+  display: none;
+  pointer-events: none;
+  position: absolute;
+  z-index: 6;
+}
+
+.jc-drop-line.is-visible {
+  display: block;
+}
+
+body.jc-reordering,
+body.jc-reordering * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
+/* Sits in the right margin at the bottom of its section, so it never takes room on the page. */
+[data-section] {
+  position: relative;
+}
+
+.jc-add {
+  background: #12a085;
+  border: 0;
+  border-radius: 50%;
+  bottom: 0;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.3);
+  color: #fff;
+  cursor: pointer;
+  font: 700 14px/18px Arial, sans-serif;
+  height: 18px;
+  opacity: 0;
+  padding: 0;
+  position: absolute;
+  right: -28px;
+  text-align: center;
+  transition: opacity 0.12s;
+  width: 18px;
+}
+
+[data-section]:hover .jc-add,
+.jc-add:focus-visible {
+  opacity: 1;
+}
+
+.jc-add:hover {
+  background: #0b7462;
+}

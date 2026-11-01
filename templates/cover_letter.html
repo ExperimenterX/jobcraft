@@ -1,0 +1,17 @@
+{% from 'contact.html' import contact_entries %}<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="{{asset_base}}cover_letter.css">{% if editable %}<link rel="stylesheet" href="{{asset_base}}editor.css">{% endif %}</head><body>
+<header class="letter-header">
+  <div class="name" data-field="contact.name">{{contact.name}}</div>
+  <div class="contact" style="font-size: {{contact_pt}}pt">
+    {% if contact.location %}<span data-field="contact.location">{{contact.location}}</span>{% endif %}
+    {{contact_entries(contact)}}
+  </div>
+</header>
+{% if letter.date or editable %}<p class="date" data-field="letter.date">{{letter.date}}</p>{% endif %}
+{% if letter.company or editable %}<p class="company" data-field="letter.company">{{letter.company}}</p>{% endif %}
+{% if letter.position or editable %}<p class="position" data-field="letter.position">{{letter.position}}</p>{% endif %}
+<p class="greeting" data-field="letter.greeting">{{letter.greeting}}</p>
+<div class="letter-body" data-list="letter.paragraphs">{% for paragraph in letter.paragraphs %}<p class="body-paragraph">{{paragraph}}</p>{% endfor %}</div>
+{% if letter.thanks %}<p class="thanks" data-field="letter.thanks">{{letter.thanks}}</p>{% endif %}
+<p class="closing" data-field="letter.closing">{{letter.closing}}</p>
+<p class="signature">{{contact.name}}</p>
+</body></html>

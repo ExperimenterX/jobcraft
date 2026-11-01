@@ -1,0 +1,5 @@
+# Automatic https (free certificates) in front of JobCraft. Used by the "https" profile in docker-compose.yml.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy jobcraft:8000
+}

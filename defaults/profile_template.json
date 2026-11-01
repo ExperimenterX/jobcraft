@@ -1,0 +1,66 @@
+{
+  "version": "1.0",
+  "contact": {
+    "name": "Your Name",
+    "location": "City, State",
+    "phone": "+1 (555) 000-0000",
+    "email": "you@example.com",
+    "linkedin": "https://www.linkedin.com/in/your-handle/",
+    "github": "https://github.com/your-handle",
+    "portfolio": "https://your-site.example.com/"
+  },
+  "education": [
+    {
+      "institution": "University Name",
+      "degree": "MS Computer Science",
+      "dates": "August 2024 - May 2026",
+      "details": "Relevant coursework: Course One, Course Two, Course Three"
+    },
+    {
+      "institution": "Earlier University",
+      "degree": "BE Computer Science",
+      "dates": "July 2020"
+    }
+  ],
+  "experience": [
+    {
+      "company": "Company Name",
+      "role": "Software Engineer",
+      "dates": "May 2024 - Present",
+      "location": "City, State",
+      "facts": [
+        "One concrete thing you built or changed, with the technologies you used and a number (users, latency, volume, time or cost saved).",
+        "Another accomplishment. Keep every fact true and specific; the AI reshapes these into resume bullets and never invents numbers."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Project Name",
+      "technologies": ["Python", "FastAPI", "PostgreSQL"],
+      "url": "https://github.com/your-handle/project",
+      "facts": [
+        "What it does and how it works.",
+        "A measurable result or notable technical decision."
+      ]
+    }
+  ],
+  "skills": {
+    "Languages": ["Python", "TypeScript", "SQL"],
+    "Backend & Data": ["FastAPI", "Node.js", "PostgreSQL", "Redis"],
+    "Cloud & Tools": ["AWS", "Docker", "Git", "GitHub Actions"]
+  },
+  "achievements": [
+    {
+      "name": "Scholarship or Award Name",
+      "details": "One line on what it recognises."
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Certification Name",
+      "issuer": "Issuing Organisation",
+      "verification_url": "https://example.com/verify/123"
+    }
+  ]
+}

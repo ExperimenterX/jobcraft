@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job Craft: resumes and cover letters written for each job</title>
+<meta name="description" content="Paste a job description and get a tailored, ATS-friendly one-page resume and cover letter from your own master profile. Your data stays in your browser.">
+<link rel="stylesheet" href="/static/landing.css">
+</head>
+<body>
+<div class="lp-glow lp-glow-a" aria-hidden="true"></div>
+<div class="lp-glow lp-glow-b" aria-hidden="true"></div>
+
+<header class="lp-nav">
+  <a class="lp-brand" href="/">Job Craft</a>
+</header>
+
+<main>
+  <section class="lp-hero">
+    <p class="lp-eyebrow">Resume and cover letter studio</p>
+    <h1>A resume written for <em>every</em> job you apply to.</h1>
+  </section>
+
+  <!-- One idea at a time: a heading and its subtext, advancing on its own. -->
+  <section class="lp-story" aria-label="What Job Craft does" aria-live="off">
+    <div class="lp-stage" id="lp-stage">
+      <h2 id="lp-title"></h2>
+      <p id="lp-text"></p>
+    </div>
+    <div class="lp-bars" id="lp-bars" role="tablist" aria-label="Choose a topic"></div>
+    <noscript>
+      <ul class="lp-fallback">
+        <li><b>Your data stays with you.</b> Your profile, prompts and saved resumes live in your own browser.</li>
+        <li><b>Truthful by design.</b> Resumes are rebuilt from your own facts, and numbers are never invented.</li>
+        <li><b>Edit it like a document.</b> Click any line, drag sections into place, then download a PDF or Word file.</li>
+        <li><b>Your choice of AI.</b> Groq, Gemini, OpenAI or Claude, or bring your own key.</li>
+        <li><b>Your folder, your files.</b> Pick a folder once and every resume and cover letter is saved there.</li>
+        <li><b>Know where you stand.</b> See your skill coverage and keep each resume with its job description.</li>
+      </ul>
+    </noscript>
+  </section>
+
+  <section class="lp-cta">
+    <a class="lp-google" href="/auth/login">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>
+      Sign in or sign up with Google
+    </a>
+    <p class="lp-note">New here? We set up your account on first sign-in.</p>
+    <p id="lp-message" class="lp-message" hidden></p>
+    <button type="button" class="lp-why" id="lp-note-open">Why I built this</button>
+  </section>
+</main>
+
+<dialog id="lp-note" class="lp-note-dialog" aria-label="A note from the developer">
+  <div id="lp-note-body" class="lp-note-body">Loading…</div>
+  <button type="button" class="lp-note-close" id="lp-note-close">Close</button>
+</dialog>
+
+<footer class="lp-foot">
+  <p class="lp-flow" id="lp-flow">Sign in<i aria-hidden="true">→</i>Set up in minutes<i aria-hidden="true">→</i>Paste a job description</p>
+  <p class="lp-credit">Built by <b>Bhavani Shankar</b></p>
+  <nav class="lp-links" aria-label="Contact">
+    <a href="https://www.linkedin.com/in/shankar-bhavani/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11.5H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1v5.85h-4v-5.2c0-1.24-.02-2.84-1.73-2.84-1.73 0-2 1.35-2 2.75v5.29h-4z"/></svg>
+      LinkedIn</a>
+    <a href="https://github.com/ExperimenterX" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+      GitHub</a>
+    <a href="https://shankarbhavani-fs.github.io/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+      Portfolio</a>
+  </nav>
+</footer>
+
+<script>
+  const topics = [
+    ['Your data stays with you', 'Your profile, prompts and saved resumes live in your own browser. Nothing about your career sits on our servers.'],
+    ['Truthful by design', 'Every resume is rebuilt from your own facts. Employers, dates and degrees come straight from your profile, and numbers are never invented.'],
+    ['Edit it like a document', 'Click any line, drag sections and bullets into place, add entries back, then download a pixel-exact PDF or an editable Word file.'],
+    ['Your choice of AI', 'Use Groq, Gemini, OpenAI or Claude, or bring your own key. Every prompt is yours to edit, with strong defaults to start.'],
+    ['Your folder, your files', 'Pick a folder once and every resume and cover letter is saved straight there. Other browsers use their Downloads folder.'],
+    ['Know where you stand', 'See which required skills your resume covers, and keep each resume together with the job description it was written for.'],
+  ];
+  const DURATION = 5200;
+  const stage = document.getElementById('lp-stage');
+  const title = document.getElementById('lp-title');
+  const text = document.getElementById('lp-text');
+  const bars = document.getElementById('lp-bars');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let current = 0, timer, paused = false;
+
+  topics.forEach((topic, index) => {
+    const bar = document.createElement('button');
+    bar.type = 'button';
+    bar.setAttribute('role', 'tab');
+    bar.setAttribute('aria-label', topic[0]);
+    bar.innerHTML = '<i></i>';
+    bar.addEventListener('click', () => show(index));
+    bars.appendChild(bar);
+  });
+
+  function show(index) {
+    current = (index + topics.length) % topics.length;
+    stage.classList.remove('is-in');
+    stage.classList.add('is-out');
+    setTimeout(() => {
+      title.textContent = topics[current][0];
+      text.textContent = topics[current][1];
+      stage.classList.remove('is-out');
+      void stage.offsetWidth;
+      stage.classList.add('is-in');
+      [...bars.children].forEach((bar, i) => {
+        bar.classList.toggle('is-done', i < current);
+        bar.classList.toggle('is-current', i === current);
+        bar.setAttribute('aria-selected', String(i === current));
+        const fill = bar.firstChild;
+        fill.style.animation = 'none';
+        void fill.offsetWidth;
+        fill.style.animation = '';
+      });
+      bars.style.setProperty('--duration', DURATION + 'ms');
+      schedule();
+    }, title.textContent ? 220 : 0);
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (reduced || paused) return;
+    timer = setTimeout(() => show(current + 1), DURATION);
+  }
+
+  const story = document.querySelector('.lp-story');
+  story.addEventListener('mouseenter', () => { paused = true; clearTimeout(timer); story.classList.add('is-paused'); });
+  story.addEventListener('mouseleave', () => { paused = false; story.classList.remove('is-paused'); show(current); });
+  show(0);
+
+
+  // The developer note is one shared file, also shown during setup.
+  const noteDialog = document.getElementById('lp-note');
+  document.getElementById('lp-note-open').addEventListener('click', async () => {
+    noteDialog.showModal();
+    const body = document.getElementById('lp-note-body');
+    if (body.dataset.loaded) return;
+    try {
+      body.innerHTML = await (await fetch('/static/developer-note.html')).text();
+      body.dataset.loaded = '1';
+    } catch { body.textContent = 'The note could not be loaded. Please try again.'; }
+  });
+  document.getElementById('lp-note-close').addEventListener('click', () => noteDialog.close());
+  noteDialog.addEventListener('click', event => { if (event.target === noteDialog) noteDialog.close(); });
+
+  if (new URLSearchParams(location.search).get('signin') === 'cancelled') {
+    const message = document.getElementById('lp-message');
+    message.textContent = 'Sign-in was cancelled. You can try again whenever you like.';
+    message.hidden = false;
+  }
+</script>
+</body>
+</html>

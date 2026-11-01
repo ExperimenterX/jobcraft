@@ -1,0 +1,46 @@
+name: jobcraft
+
+services:
+  jobcraft:
+    build: .
+    image: jobcraft:latest
+    container_name: jobcraft
+    # All secrets and settings come from the .env file that sits next to this file ON THE HOST. They are read
+    # each time the container is created and are never copied into the image, so restarting, rebuilding or
+    # redeploying never means typing them again. Keep that file out of git (it already is).
+    env_file: .env
+    ports:
+      # Bound to this machine only by default, so plain http is never exposed to the internet.
+      # BIND_ADDRESS=0.0.0.0 publishes it (only do that for a quick test, or when something else adds https).
+      - "${BIND_ADDRESS:-127.0.0.1}:${HOST_PORT:-8000}:8000"
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Optional https for the GCP VM: `docker compose --profile https up -d`.
+  # Needs DOMAIN=your.domain.com in .env, DNS pointing at the VM, and ports 80 and 443 open.
+  caddy:
+    image: caddy:2
+    profiles: ["https"]
+    depends_on:
+      - jobcraft
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: "${DOMAIN:-}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:

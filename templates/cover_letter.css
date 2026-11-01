@@ -1,0 +1,116 @@
+@page {
+  size: letter;
+  margin: 0.75in;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  color: #171717;
+  font-family: Calibri, Carlito, Arial, sans-serif;
+  font-size: 11pt;
+  line-height: 1.15;
+  margin: 0;
+}
+
+a {
+  color: #171717;
+  text-decoration: none;
+}
+
+.letter-header {
+  border-bottom: 1px solid #343434;
+  margin-bottom: 18pt;
+  padding-bottom: 8pt;
+  text-align: center;
+}
+
+.name {
+  font-size: 18pt;
+  font-weight: 700;
+}
+
+/* One line, always: the font size is set from the text length, and the line may use a little of the margin. */
+.contact {
+  font-size: 9pt;
+  margin: 4pt -0.25in 0;
+  white-space: nowrap;
+}
+
+.contact span + span::before {
+  color: #666;
+  content: " | ";
+}
+
+p {
+  margin: 0 0 10pt;
+}
+
+.date {
+  margin-bottom: 12pt;
+}
+
+.company,
+.position {
+  margin-bottom: 2pt;
+}
+
+.position {
+  margin-bottom: 14pt;
+}
+
+.greeting {
+  margin-bottom: 12pt;
+}
+
+.body-paragraph {
+  margin-bottom: 12pt;
+  text-align: left;
+}
+
+.thanks {
+  margin-bottom: 12pt;
+}
+
+.closing {
+  margin-bottom: 0;
+  margin-top: 18pt;
+}
+
+.signature {
+  font-weight: 700;
+  margin-top: 0;
+}
+
+/* Browser preview only: mimic the printed page. WeasyPrint renders print media. */
+@media screen {
+  html {
+    background: #eef3f2;
+  }
+
+  body {
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(16, 24, 40, 0.18);
+    margin: 16px auto;
+    min-height: 11in;
+    padding: 0.75in;
+    position: relative;
+    width: 8.5in;
+  }
+
+  body::after {
+    border-top: 1px dashed #d92d20;
+    color: #d92d20;
+    content: "End of page 1";
+    font: 9px Arial, sans-serif;
+    left: 0;
+    padding: 2px 6px;
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+    text-align: right;
+    top: calc(11in - 0.75in);
+  }
+}
