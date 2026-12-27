@@ -83,7 +83,7 @@ def generate_docx_bytes(resume: Resume) -> bytes:
         run.bold = bold
         run.italic = italic
 
-    def add_link(paragraph, label, target, size=None):
+    def add_link(paragraph, label, target, size=None, bold=False):
         relation_id = paragraph.part.relate_to(
             target, RELATIONSHIP_TYPE.HYPERLINK, is_external=True
         )
@@ -91,6 +91,8 @@ def generate_docx_bytes(resume: Resume) -> bytes:
         hyperlink.set(qn('r:id'), relation_id)
         word_run = OxmlElement('w:r')
         properties = OxmlElement('w:rPr')
+        if bold:
+            properties.append(OxmlElement('w:b'))
         color = OxmlElement('w:color')
         color.set(qn('w:val'), '171717')
         properties.append(color)
@@ -191,7 +193,17 @@ def generate_docx_bytes(resume: Resume) -> bytes:
         elif section == 'projects' and resume.projects:
             add_heading('Projects')
             for project in resume.projects:
-                add_pair(project.name, project.technologies, bold=True)
+                if project.github:
+                    # Project Name | GitHub (linked), then the technologies at the right margin.
+                    heading = document.add_paragraph()
+                    heading.paragraph_format.space_after = Pt(0)
+                    heading.paragraph_format.tab_stops.add_tab_stop(Inches(7.65), WD_TAB_ALIGNMENT.RIGHT)
+                    style_run(heading.add_run(f'{project.name} | '), bold=True)
+                    add_link(heading, 'GitHub', project.github, bold=True)
+                    if project.technologies:
+                        style_run(heading.add_run(f'\t{project.technologies}'), bold=True)
+                else:
+                    add_pair(project.name, project.technologies, bold=True)
                 add_bullets(project.bullets)
         elif section == 'education' and resume.education:
             add_heading('Education')

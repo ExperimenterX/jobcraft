@@ -64,7 +64,6 @@ function setPreview(kind) {
   const isCoverLetter = kind === 'cover-letter';
   $('preview-title').textContent = isCoverLetter ? 'Cover letter preview' : 'Resume preview';
   $('pdf').title = isCoverLetter ? 'Editable cover letter preview' : 'Editable resume preview';
-  if (isCoverLetter) $('section-panel').hidden = true;
   const editorUrl = (isCoverLetter ? coverLetterEditorUrl : resumeEditorUrl) || 'about:blank';
   if ($('pdf').getAttribute('src') !== editorUrl) $('pdf').src = editorUrl;
   $('resume-tab').classList.toggle('is-active', !isCoverLetter);
@@ -106,6 +105,7 @@ function syncCompositionControls() {
   $('float-copy').disabled = !hasDraft || compositionBusy;
   $('open-pdf').disabled = !hasDraft || compositionBusy;
   $('analyze').disabled = !currentResumeId || compositionBusy;
+  refreshSectionPanel();
 }
 function contactAsText(contact) {
   return [
@@ -128,7 +128,7 @@ function resumeAsText(resume) {
       ...(item.bullets || []).map(bullet => `- ${bullet}`),
     ])],
     projects: () => ['PROJECTS', ...(resume.projects || []).flatMap(item => [
-      `${item.name}${item.technologies ? ` | ${item.technologies}` : ''}`,
+      `${item.name}${item.github ? ` | ${item.github}` : ''}${item.technologies ? ` | ${item.technologies}` : ''}`,
       ...(item.bullets || []).map(bullet => `- ${bullet}`),
     ])],
     education: () => ['EDUCATION', ...(resume.education || []).flatMap(item => [
@@ -625,6 +625,7 @@ const DELETE_LABELS = [
   ['[data-item^="achievements."], [data-item^="certifications."]', 'Credential'],
   ['.credential-row', 'Row'],
   ['.contact-entry', 'Contact item'],
+  ['.project-link', 'Link'],
   // Single lines inside an entry; the entry's own heading line still deletes the whole entry.
   ['[data-field="summary"], [data-field="contact.location"], [data-field$=".degree"], [data-field$=".details"], [data-field$=".technologies"], .subline, p[data-field^="letter."]', 'Line'],
   ['[data-item]', 'Entry'],
@@ -847,16 +848,18 @@ function sectionPresent(doc, def) {
 function refreshSectionPanel() {
   const doc = editorDocument();
   const panel = $('section-panel');
-  panel.hidden = !doc || currentPreviewKind !== 'resume' || !currentResumeId;
-  if (panel.hidden) return;
+  // The panel is always shown so the layout never jumps; it only works once a resume is loaded.
+  const active = Boolean(doc) && currentPreviewKind === 'resume' && Boolean(currentResumeId);
+  panel.classList.toggle('is-inactive', !active);
   $('section-list').replaceChildren(...SECTION_DEFS.map(def => {
-    const present = sectionPresent(doc, def);
+    const present = active && sectionPresent(doc, def);
     const item = document.createElement('li');
     const control = document.createElement('button');
     control.type = 'button';
     control.textContent = def.label;
-    control.classList.toggle('is-missing', !present);
-    control.title = present ? `Jump to ${def.label}` : `Add ${def.label} back`;
+    control.disabled = !active;
+    control.classList.toggle('is-missing', active && !present);
+    control.title = !active ? 'Load a resume to use sections' : present ? `Jump to ${def.label}` : `Add ${def.label} back`;
     control.addEventListener('click', () => present
       ? doc.querySelector(def.anchor)?.scrollIntoView({behavior: 'smooth', block: 'center'})
       : addSection(def));
@@ -898,7 +901,7 @@ async function addSection(def) {
 const ENTRY_KINDS = {
   experience: {label: 'experience', blank: () => ({company: 'Company', role: 'Role', location: '', dates: '', bullets: ['Describe your impact.']}),
     key: item => `${item.company}|${item.role}`, title: item => item.company, detail: item => item.role},
-  projects: {label: 'project', blank: () => ({name: 'Project name', technologies: '', url: '', bullets: ['Describe what you built.']}),
+  projects: {label: 'project', blank: () => ({name: 'Project name', technologies: '', url: '', github: '', bullets: ['Describe what you built.']}),
     key: item => item.name, title: item => item.name, detail: item => item.technologies},
   education: {label: 'education', blank: () => ({institution: 'Institution', degree: 'Degree', dates: '', details: ''}),
     key: item => `${item.institution}|${item.degree}`, title: item => item.institution, detail: item => item.degree},

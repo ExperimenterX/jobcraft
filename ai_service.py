@@ -6,7 +6,7 @@ from typing import Any
 import ai_providers
 from model_payloads import draft_for_model, model_profile, resume_for_model, role_id, to_json
 from analyzer import analyze, contains
-from schemas import CoverLetter, DEFAULT_SECTION_ORDER, ProfileMatch, Prompts, Resume, TailoredDraft, highest_education
+from schemas import CoverLetter, DEFAULT_SECTION_ORDER, ProfileMatch, Prompts, Resume, TailoredDraft, highest_education, master_allowed_titles
 
 logger = logging.getLogger(__name__)
 
@@ -54,6 +54,15 @@ TAG_REQUEST = (
     'Also add two string fields to the JSON you return: "company" (the hiring company named in the job '
     'description) and "role" (the job title). Use "" when the job description does not say.'
 )
+TITLE_REQUEST = (
+    ' For an experience entry that lists "allowed_titles", you may add a "title" string to that entry. Set it to '
+    'exactly one of its allowed_titles, copied character for character, choosing the one that best fits the job '
+    'description. Omit "title" when none fits. Never write any other title.'
+)
+
+
+def extra_output_fields(profile: dict[str, Any]) -> str:
+    return TAG_REQUEST + (TITLE_REQUEST if any(master_allowed_titles(profile)) else '')
 
 
 def default_prompt(key: str) -> str:
@@ -75,9 +84,20 @@ def get_model() -> str:
     return ai_providers.model_name()
 
 
-def _complete_json(system_prompt: str, payload: dict[str, Any], label: str) -> str:
-    """Send one JSON-mode request; the system prompt comes first so providers can cache it."""
-    return ai_providers.complete_json(system_prompt, to_json(payload), label)
+def _complete_json(system_prompt: str, payload: dict[str, Any], label: str, cache_keys: tuple[str, ...] = ()) -> str:
+    """Send one JSON-mode request.
+
+    Everything that repeats between requests goes first (system prompt, then the `cache_keys` entries of the
+    payload, e.g. the master profile) and everything that changes goes last, so engines that reuse a repeated
+    start of the prompt can do so. `cache_keys` is empty for requests that should not be cached, such as match scans.
+    """
+    user_json = to_json(payload)
+    prefix = ""
+    stable = tuple(key for key in cache_keys if key in payload)
+    # Only a start that really leads the payload, in order, is safe to treat as the stable part.
+    if stable and tuple(list(payload)[: len(stable)]) == stable:
+        prefix = to_json({key: payload[key] for key in stable})[:-1]
+    return ai_providers.complete_json(system_prompt, user_json, label, cache_prefix=prefix)
 
 
 def analyze_profile_match(evidence: dict[str, Any], jd: str, prompts: Prompts | None = None) -> ProfileMatch:
@@ -101,7 +121,7 @@ def generate_cover_letter(
         "job_description": jd,
         "instructions": instructions,
     }
-    content = _complete_json(_prompt(prompts, "cover_letter"), {key: value for key, value in payload.items() if value}, "cover letter")
+    content = _complete_json(_prompt(prompts, "cover_letter"), {key: value for key, value in payload.items() if value}, "cover letter", cache_keys=("master_profile",))
     return CoverLetter.model_validate_json(content)
 
 
@@ -128,11 +148,15 @@ def enforce_verified_profile(
     section_order += [section for section in DEFAULT_SECTION_ORDER if section not in section_order]
 
     rewritten_roles = {item.id.strip().casefold(): item for item in draft.experience}
+    allowed_titles = master_allowed_titles(profile)
     experience = []
     for index, source_role in enumerate(master.experience):
         rewritten = rewritten_roles.get(role_id(index))
         bullets = [_tidy(bullet).strip() for bullet in (rewritten.bullets if rewritten else []) if bullet.strip()]
-        experience.append({**source_role.model_dump(), "bullets": bullets or source_role.bullets})
+        # The model's title counts only when it is exactly one the profile approves; anything else keeps the profile's.
+        chosen = (rewritten.title if rewritten else "").strip()
+        role = chosen if chosen and chosen in allowed_titles[index] else source_role.role
+        experience.append({**source_role.model_dump(), "role": role, "bullets": bullets or source_role.bullets})
 
     source_projects = {item.name.casefold(): item for item in master.projects}
     projects = [
@@ -205,10 +229,10 @@ def tailor(
         "job_description": jd,
         "instructions": instructions,
         "previous_draft": draft_for_model(previous, master_profile) if previous is not None else None,
-        "extra_output_fields": TAG_REQUEST,
+        "extra_output_fields": extra_output_fields(master_profile),
     }
     logger.info("Sending resume tailoring request (engine=%s)", get_model())
-    content = _complete_json(_prompt(prompts, "resume"), {key: value for key, value in payload.items() if value}, "resume generation")
+    content = _complete_json(_prompt(prompts, "resume"), {key: value for key, value in payload.items() if value}, "resume generation", cache_keys=("master_profile",))
     # Schema validation checks structure, not factual correctness. Human review is still required.
     return enforce_verified_profile(TailoredDraft.model_validate_json(content), master_profile, jd)
 
@@ -232,12 +256,13 @@ def tailor_preset(
         "job_description": jd,
         "instructions": instructions,
         "previous_draft": draft_for_model(previous, master_profile) if previous is not None else None,
-        "extra_output_fields": TAG_REQUEST,
+        "extra_output_fields": extra_output_fields(master_profile),
     }
 
     def run(extra: dict[str, Any]) -> Resume:
         content = _complete_json(
-            system_prompt, {key: value for key, value in {**payload, **extra}.items() if value}, "resume generation"
+            system_prompt, {key: value for key, value in {**payload, **extra}.items() if value}, "resume generation",
+            cache_keys=("master_profile", "base_resume"),
         )
         return enforce_verified_profile(
             TailoredDraft.model_validate_json(content), master_profile, jd, max_skill_categories=6, max_projects=3

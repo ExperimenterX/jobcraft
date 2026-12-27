@@ -3,8 +3,12 @@
 <header class="app-header">
   <div class="app-brand"><h1>Job Craft</h1><p>Resume and cover letter studio</p></div>
   <div class="header-right">
+  <button type="button" id="open-tracked-header" class="header-link" title="Tracked applications"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="m11.300 11.800 1.200 1.200 2.200-2.400" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Tracked applications</button>
   <details class="settings-menu">
-    <summary>Profile &amp; prompts</summary>
+    <summary class="user-chip" title="Profile, prompts and settings" aria-label="Account, profile and prompts menu">
+      <span class="user-avatar"><img id="user-picture" alt="" hidden><b id="user-initial">?</b></span>
+      <span class="user-text"><strong id="user-name"></strong><small id="user-email"></small></span>
+    </summary>
     <nav class="source-tools" aria-label="Profile and prompts">
       <details class="menu-group" open><summary>Prompts</summary>
         <button type="button" data-source="resume_prompt">Resume prompt <span>how your resumes are written</span></button>
@@ -28,13 +32,9 @@
         </div>
       </details>
       <input id="import-file" class="sr-only" type="file" accept=".json,application/json">
+      <button id="sign-out" class="menu-signout" type="button">Sign out</button>
     </nav>
   </details>
-  <div class="user-chip">
-    <span class="user-avatar"><img id="user-picture" alt="" hidden><b id="user-initial">?</b></span>
-    <span class="user-text"><strong id="user-name"></strong><small id="user-email"></small></span>
-    <button id="sign-out" class="link-button" type="button">Sign out</button>
-  </div>
 </div>
 </header>
 <main>
@@ -108,17 +108,10 @@
       <button id="cover-letter-tab" class="preview-tab" type="button" role="tab" aria-selected="false">Cover letter</button>
     </div>
     <h2 id="preview-title" class="sr-only">Resume preview</h2>
-    <div class="preview-actions">
-      <button id="score-pill" class="score-pill" type="button" title="Show job match details" hidden>Match <b id="score-pill-value">–</b><span id="score-pill-stale" class="score-pill-stale" title="Edited since last scan" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 6.5A5.4 5.4 0 0 0 3.1 5M2.8 9.5a5.4 5.4 0 0 0 10.1 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3 2.2V5.2h3M13 13.8v-3h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button><span id="edit-status" class="edit-status" role="status" aria-live="polite"></span>
-      <button id="open-pdf" class="button ghost" type="button" title="Open the exact PDF output in a new tab" disabled>View PDF</button>
-      <button id="download-word" class="button secondary" type="button" title="Download an editable Word copy" disabled>Save Word</button>
-      <button id="download" class="button" type="button" title="Download a PDF copy" disabled>Save PDF</button>
-    </div>
   </div>
-  <p id="track-line" class="track-line" data-state="off" role="status"><span id="track-text"></span> <button id="track-toggle" class="link-button" type="button">Turn on</button></p>
   <p class="edit-hint">Click any text to edit · Enter adds a bullet · hover an item for <b>×</b> to delete it or <b>⠿</b> to drag it into a new place</p>
   <div class="preview-body">
-  <aside id="section-panel" class="section-panel" aria-label="Resume sections" hidden>
+  <aside id="section-panel" class="section-panel" aria-label="Resume sections">
     <h3>Sections</h3>
     <ul id="section-list" class="section-list"></ul>
     <p class="section-panel-hint">Add a section back, then drag its <b>⠿</b> handle in the preview to move it.</p>
@@ -134,13 +127,24 @@
     <button id="float-copy" class="float-copy" type="button" title="Copy the whole document as plain text" aria-label="Copy the whole document as plain text" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="9.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 11V3.5A1.5 1.5 0 0 1 5 2h6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span id="float-copy-label">Copy</span></button>
   </div>
   </div>
-  <div id="resume-caption" class="resume-caption" hidden>
-    <div class="caption-title"><span class="caption-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.8h5.2L12.4 5v9.2H4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 1.8V5h3.4M6 8.4h4.2M6 11h4.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><strong id="caption-name"></strong><span id="caption-chip" class="caption-chip" hidden>Tracked</span></div>
+  <div id="resume-caption" class="resume-caption is-inactive">
+    <div class="caption-title"><span class="caption-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.8h5.2L12.4 5v9.2H4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 1.8V5h3.4M6 8.4h4.2M6 11h4.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><strong id="caption-name">No resume loaded</strong><span id="caption-chip" class="caption-chip" hidden>Tracked</span></div>
     <div class="caption-fields">
-      <label>Company <input id="caption-company" type="text" maxlength="80" placeholder="Company"></label>
-      <label>Role <input id="caption-role" type="text" maxlength="80" placeholder="Role"></label>
+      <label>Company <input id="caption-company" type="text" maxlength="80" placeholder="Company" disabled></label>
+      <label>Role <input id="caption-role" type="text" maxlength="80" placeholder="Role" disabled></label>
     </div>
     <p id="caption-note" class="caption-note"></p>
+  </div>
+  <div class="preview-footer">
+    <div class="preview-status">
+      <button id="score-pill" class="score-pill" type="button" title="Show job match details" hidden>Match <b id="score-pill-value">–</b><span id="score-pill-stale" class="score-pill-stale" title="Edited since last scan" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 6.5A5.4 5.4 0 0 0 3.1 5M2.8 9.5a5.4 5.4 0 0 0 10.1 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3 2.2V5.2h3M13 13.8v-3h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button><span id="edit-status" class="edit-status" role="status" aria-live="polite"></span>
+      <p id="track-line" class="track-line" data-state="off" role="status"><span id="track-text"></span> <button id="track-toggle" class="link-button" type="button">Turn on</button></p>
+    </div>
+    <div class="preview-actions preview-actions-bottom">
+      <button id="open-pdf" class="button ghost" type="button" title="Open the exact PDF output in a new tab" disabled>View PDF</button>
+      <button id="download-word" class="button secondary" type="button" title="Download an editable Word copy" disabled>Save Word</button>
+      <button id="download" class="button" type="button" title="Download a PDF copy" disabled>Save PDF</button>
+    </div>
   </div>
 </section>
 </main>
@@ -150,7 +154,7 @@
 <dialog id="note-dialog" class="entry-dialog note-dialog" aria-label="A note from the developer"><div id="note-body" class="note-body"></div><div class="entry-actions"><button id="note-close" type="button">Close</button></div></dialog>
 <dialog id="ask-dialog" class="entry-dialog ask-dialog" aria-labelledby="ask-title"><h2 id="ask-title"></h2><p id="ask-message" class="entry-hint"></p><input id="ask-input" type="text" hidden><div class="entry-actions"><button id="ask-cancel" class="secondary" type="button">Cancel</button><button id="ask-confirm" type="button">Confirm</button></div></dialog>
 <dialog id="folder-dialog" class="entry-dialog" aria-labelledby="folder-title"><h2 id="folder-title">Save folder</h2><p class="entry-hint">Every resume and cover letter you save is written here.</p><div class="folder-current"><span class="ob-folder-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><strong id="folder-name"></strong></div><p id="folder-status" class="entry-hint" role="status"></p><label class="dialog-field" for="folder-prefix">File names start with <span class="label-hint">(optional)</span></label><input id="folder-prefix" type="text" maxlength="40" placeholder="e.g. AdaLovelace_Grad_2026_  (defaults to your name)"><div class="entry-actions"><button id="folder-clear" class="secondary" type="button" hidden>Use Downloads instead</button><button id="folder-pick" class="secondary" type="button">Choose folder</button><button id="folder-close" type="button">Done</button></div></dialog>
-<dialog id="tracked-dialog" class="entry-dialog tracked-dialog" aria-labelledby="tracked-title"><h2 id="tracked-title">Tracked applications</h2><p class="entry-hint">Resumes saved with their job descriptions. Open one to keep working on it; saving it again updates the same entry.</p><label class="tracked-switch"><input id="tracked-tracking" type="checkbox"> Track resumes when I save a PDF or Word file</label><ul id="tracked-list" class="tracked-list"></ul><p id="tracked-status" class="entry-hint" role="status" aria-live="polite"></p><div class="entry-actions"><button id="tracked-close" type="button">Done</button></div></dialog>
+<dialog id="tracked-dialog" class="entry-dialog tracked-dialog" aria-labelledby="tracked-title"><div class="tracked-head"><h2 id="tracked-title">Tracked applications</h2><button id="tracked-x" class="tracked-x" type="button" aria-label="Close">&times;</button></div><p class="entry-hint">Resumes saved with their job descriptions. Open one to keep working on it; saving it again updates the same entry.</p><div class="tracked-bar"><input id="tracked-search" type="search" placeholder="Search company, role or resume name" aria-label="Search tracked applications"><button id="tracked-toggle-all" class="secondary" type="button">Expand all</button></div><label class="tracked-switch"><input id="tracked-tracking" type="checkbox"> Track resumes when I save a PDF or Word file</label><div id="tracked-list" class="tracked-list"></div><p id="tracked-status" class="entry-hint" role="status" aria-live="polite"></p><div class="entry-actions"><button id="tracked-close" type="button">Close</button></div></dialog>
 <dialog id="ai-dialog" class="entry-dialog ai-dialog" aria-labelledby="ai-title"><h2 id="ai-title">AI engine</h2><p class="entry-hint">Your choice applies to resumes, cover letters and job match scans.</p><div id="ai-choices" class="engine-list"></div><p id="ai-status" class="entry-hint" role="status" aria-live="polite"></p><div class="entry-actions"><button id="ai-close" type="button">Done</button></div></dialog>
 <dialog id="guide-dialog" class="entry-dialog ai-dialog" aria-labelledby="guide-title"><h2 id="guide-title">Create your profile with AI</h2><p class="entry-hint">Copy the instructions, paste them into any AI chat with your resumes, LinkedIn text and project notes, then paste the JSON it returns into Master profile.</p><textarea id="guide-text" class="guide-text" readonly hidden spellcheck="false"></textarea><div class="entry-actions"><button id="guide-copy" class="copy-button" type="button" aria-label="Copy the instructions"><svg class="i-copy" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="9.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 11V3.5A1.5 1.5 0 0 1 5 2h6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><svg class="i-check" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Copy instructions</span></button><button id="guide-close" type="button">Done</button></div></dialog>
 <dialog id="entry-dialog" class="entry-dialog" aria-labelledby="entry-title"><h2 id="entry-title">Add entry</h2><p class="entry-hint">Pick one from your master profile, or start blank.</p><ul id="entry-options" class="entry-options"></ul><div class="entry-actions"><button id="entry-cancel" class="secondary" type="button">Cancel</button></div></dialog>

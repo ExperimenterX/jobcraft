@@ -90,13 +90,6 @@ def owned(identifier: str, request: Request) -> None:
         raise HTTPException(status_code=404, detail='This preview expired; compose or load the resume again.')
 
 
-def reserved_names(request: Request) -> set[str]:
-    me = email_of(request)
-    names = {filename for key, (_, filename, _) in PDF_CACHE.items() if OWNERS.get(key) == me}
-    names.update(filename for key, (_, filename, _, _) in COVER_LETTER_CACHE.items() if OWNERS.get(key) == me)
-    return names
-
-
 def master_resume(profile: dict) -> Resume:
     problems = profile_problems(profile)
     if problems:
@@ -206,7 +199,7 @@ def master_sections(body: ProfileRequest):
         'experience': [item.model_dump() for item in master.experience]
         or [{'company': 'Company', 'role': 'Role', 'location': '', 'dates': '', 'bullets': ['Describe your impact.']}],
         'projects': [item.model_dump() for item in master.projects]
-        or [{'name': 'Project name', 'technologies': '', 'url': '', 'bullets': ['Describe what you built.']}],
+        or [{'name': 'Project name', 'technologies': '', 'url': '', 'github': '', 'bullets': ['Describe what you built.']}],
         'education': [item.model_dump() for item in highest_education(master.education)]
         or [{'institution': 'Institution', 'degree': 'Degree', 'dates': '', 'details': ''}],
         'achievements': [item.model_dump() for item in master.achievements] or [{'name': 'Achievement', 'details': ''}],
@@ -239,7 +232,7 @@ def generate(body: GenerateRequest, request: Request):
         resume.contact = master_data.contact.model_copy(deep=True)
         resume.contact.location = location_for_job(body.jd, body.location_mode, master_data.contact.location)
         filename = build_resume_filename(
-            resume.suggested_filename, reserved_names(request), prefix=filename_prefix(resume.contact.name, body.filename_prefix),
+            resume.suggested_filename, prefix=filename_prefix(resume.contact.name, body.filename_prefix),
         )
         identifier = store_resume(request, resume, filename)
         logger.info('Resume prepared in memory (id=%s, filename=%s)', identifier, filename)
@@ -423,7 +416,6 @@ def create_cover_letter(body: CoverLetterRequest, request: Request):
             letter.position = letter.position or body.current_resume.role
         filename = build_resume_filename(
             letter.suggested_filename or (body.current_resume.suggested_filename if body.current_resume else ''),
-            reserved_names(request),
             kind='cover-letter',
             prefix=filename_prefix(resume.contact.name, body.filename_prefix),
         )

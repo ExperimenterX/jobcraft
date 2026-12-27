@@ -63,6 +63,8 @@ class Project(BaseModel):
     name: str
     technologies: str = ''
     url: str = ''
+    # Restored from the master profile (the project's own "github", else contact.github). Never written by the AI.
+    github: str = ''
     bullets: list[str] = Field(default_factory=list)
 
     @field_validator('technologies', mode='before')
@@ -71,6 +73,14 @@ class Project(BaseModel):
         if isinstance(value, list):
             return ', '.join(str(technology) for technology in value)
         return value
+
+def master_allowed_titles(source: dict[str, Any]) -> list[list[str]]:
+    """Per experience entry, in profile order, the job titles the profile approves for the AI to choose from."""
+    titles = []
+    for item in source.get('experience', []):
+        values = item.get('allowed_titles') if isinstance(item, dict) else None
+        titles.append([value.strip() for value in values if isinstance(value, str) and value.strip()] if isinstance(values, list) else [])
+    return titles
 
 class Resume(BaseModel):
     contact: Contact
@@ -121,6 +131,9 @@ class Resume(BaseModel):
                 'name': item.get('name', ''),
                 'technologies': ', '.join(map(str, technologies)) if isinstance(technologies, list) else technologies,
                 'url': item.get('url', ''),
+                # The project's own link, else the profile's GitHub. Resolved here so every path that takes a
+                # project from the master profile (generation and adding one in the preview) keeps the link.
+                'github': str(item.get('github') or '').strip() or contact['github'],
                 'bullets': item.get('bullets') or item.get('verified_bullets') or item.get('facts', []),
             })
         education = []
@@ -163,6 +176,8 @@ class Resume(BaseModel):
 
 class DraftRole(BaseModel):
     id: str
+    # Optional. Only used when it exactly matches one of the role's "allowed_titles" in the master profile.
+    title: str = ''
     bullets: list[str] = Field(default_factory=list)
 
 class DraftProject(BaseModel):
@@ -319,7 +334,7 @@ def profile_problems(profile: Any) -> list[str]:
                     problems.append(f'{where} needs a "{alternatives[0]}".')
             text_lines(where, item, line_keys)
 
-    entries('experience', (('company', 'employer'), ('role', 'title')), ('facts', 'bullets', 'verified_bullets'))
+    entries('experience', (('company', 'employer'), ('role', 'title')), ('facts', 'bullets', 'verified_bullets', 'allowed_titles'))
     entries('projects', (('name',),), ('facts', 'bullets', 'verified_bullets', 'technologies', 'listed_stack'))
     entries('education', (('institution', 'school'), ('degree',)), ('coursework',))
     entries('certifications', (('name',),))

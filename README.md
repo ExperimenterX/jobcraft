@@ -2,6 +2,10 @@
 
 Resume and cover letter studio. Users sign in with Google, keep one master profile of true career facts, paste a job description, and get a tailored, ATS-friendly one-page resume and cover letter that they can edit directly on the page. Everything a user owns lives in their own browser.
 
+## Try it
+
+The app is live at **https://jobcraft.duckdns.org/**. Sign in with Google and follow the setup guide.
+
 ## How it fits together
 
 - **Sign-in:** Google OAuth (authorization code + PKCE), completed by the server. The browser only holds a signed `httpOnly` session cookie. Sessions last 30 days and renew every time they are used.

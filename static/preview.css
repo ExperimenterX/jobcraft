@@ -14,7 +14,30 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+  justify-content: center;
+}
+
+.preview-footer {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   justify-content: space-between;
+  margin-top: 10px;
+}
+
+.preview-status {
+  align-items: center;
+  display: flex;
+  flex: 1 1 260px;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  min-width: 0;
+}
+
+.preview-status .track-line {
+  margin: 0;
+  text-align: left;
 }
 
 .preview-tabs {
@@ -48,6 +71,22 @@ button.preview-tab.is-active {
   flex-wrap: wrap;
   gap: 8px;
   justify-content: flex-end;
+}
+
+.preview-actions-bottom {
+  flex: none;
+}
+
+.section-panel.is-inactive {
+  opacity: 0.55;
+}
+
+.section-list button:disabled {
+  cursor: not-allowed;
+}
+
+.section-list button:disabled:hover {
+  background: transparent;
 }
 
 button.score-pill {

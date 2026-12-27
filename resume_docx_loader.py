@@ -111,8 +111,15 @@ def _parse_layout(document, master: Resume) -> Resume:
                 entries.append({'company': company, 'dates': dates, 'role': '', 'location': '', 'bullets': []})
             else:
                 name, technologies = _split_pair(paragraph.text)
-                url = next((p.url for p in master.projects if p.name.casefold() == name.casefold()), '')
-                entries.append({'name': name, 'technologies': technologies, 'url': url, 'bullets': []})
+                # "Name | GitHub": the link is read from the document, the name is what is left of it.
+                github = next((link.address or '' for link in paragraph.hyperlinks if link.text.strip() == 'GitHub'), '')
+                if github:
+                    name = re.sub(r'\s*\|\s*GitHub$', '', name)
+                known = next((p for p in master.projects if p.name.casefold() == name.casefold()), None)
+                entries.append({
+                    'name': name, 'technologies': technologies, 'url': known.url if known else '',
+                    'github': github or (known.github if known else ''), 'bullets': [],
+                })
         elif section == 'education':
             entries = data['education']
             if '\t' in paragraph.text or not entries:

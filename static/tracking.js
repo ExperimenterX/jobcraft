@@ -154,7 +154,10 @@ async function openTracked() {
   $('tracked-tracking').checked = userState.settings.tracking;
   $('tracked-status').textContent = 'Loading…';
   $('tracked-list').replaceChildren();
+  $('tracked-search').value = '';
   $('tracked-dialog').showModal();
+  // Typing should work straight away, without clicking into the search box first.
+  $('tracked-search').focus();
   try {
     const response = await fetch('/api/tracked');
     const items = await response.json();
@@ -165,39 +168,116 @@ async function openTracked() {
   }
 }
 
+let trackedItems = [];
+
+const dayKey = iso => new Date(iso).toDateString();
+
+function dayLabel(iso) {
+  const key = dayKey(iso);
+  if (key === new Date().toDateString()) return 'Today';
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+  if (key === yesterday.toDateString()) return 'Yesterday';
+  return new Date(iso).toLocaleDateString([], {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'});
+}
+
+async function copyText(text, button) {
+  try {
+    await navigator.clipboard.writeText(text);
+    const label = button.querySelector('span');
+    label.textContent = 'Copied';
+    setTimeout(() => { label.textContent = 'Copy'; }, 1200);
+  } catch {
+    showToast('Could not copy. Select the name and copy it manually.', true);
+  }
+}
+
 function renderTracked(items) {
-  $('tracked-status').textContent = items.length ? `${items.length} tracked` : 'Nothing tracked yet. Turn tracking on and save a resume to add one.';
-  $('tracked-list').replaceChildren(...items.map(item => {
-    const row = document.createElement('li');
-    const text = document.createElement('div');
-    const title = document.createElement('strong');
-    title.textContent = [item.company, item.role].filter(Boolean).join(' · ') || item.resume_name;
-    const meta = document.createElement('span');
-    meta.textContent = `${item.resume_name} · updated ${new Date(item.updated_at).toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'})} · ${formatBytes(item.compressed_bytes)}`;
-    text.append(title, meta);
-    const open = document.createElement('button');
-    open.type = 'button';
-    open.textContent = 'Open';
-    open.addEventListener('click', () => openTrackedItem(item.application_id, open));
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.className = 'secondary';
-    remove.textContent = 'Remove';
-    remove.addEventListener('click', async () => {
-      if (!await askConfirm({title: 'Remove from your tracker?', message: `"${title.textContent}" will be removed from your tracked applications.`, confirm: 'Remove', tone: 'danger'})) return;
-      try {
-        const response = await fetch(`/api/tracked/${item.application_id}`, {method: 'DELETE'});
-        if (!response.ok) throw new Error((await response.json()).detail || 'Could not remove it.');
-        trackedDrafts.forEach((entry, id) => { if (entry.application_id === item.application_id) trackedDrafts.delete(id); });
-        renderTrackLine();
-        row.remove();
-      } catch (error) {
-        $('tracked-status').textContent = error.message;
-      }
-    });
-    row.append(text, open, remove);
-    return row;
+  if (items) trackedItems = items;
+  const query = $('tracked-search').value.trim().toLowerCase();
+  const shown = trackedItems.filter(item => !query || [item.company, item.role, item.resume_name].some(v => (v || '').toLowerCase().includes(query)));
+  $('tracked-status').textContent = !trackedItems.length
+    ? 'Nothing tracked yet. Turn tracking on and save a resume to add one.'
+    : query ? `${shown.length} of ${trackedItems.length} match` : `${trackedItems.length} tracked`;
+  const groups = new Map();
+  shown.forEach(item => {
+    const key = dayKey(item.updated_at);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item);
+  });
+  const today = new Date().toDateString();
+  $('tracked-list').replaceChildren(...[...groups].map(([key, rows]) => {
+    const group = document.createElement('details');
+    group.className = 'tracked-group';
+    // Only today's resumes start open; a search opens every group that has a match.
+    group.open = key === today || Boolean(query);
+    const summary = document.createElement('summary');
+    summary.textContent = `${dayLabel(rows[0].updated_at)} · ${rows.length}`;
+    const table = document.createElement('table');
+    table.className = 'tracked-table';
+    table.innerHTML = '<colgroup><col class="c-company"><col class="c-role"><col class="c-name"><col class="c-copy"><col class="c-time"><col class="c-actions"></colgroup><thead><tr><th>Company</th><th>Role</th><th>Resume name</th><th></th><th>Updated</th><th></th></tr></thead>';
+    const body = document.createElement('tbody');
+    rows.forEach(item => body.append(trackedRow(item)));
+    table.append(body);
+    group.append(summary, table);
+    return group;
   }));
+  syncToggleAll();
+}
+
+function trackedRow(item) {
+  const row = document.createElement('tr');
+  const cell = (text, className) => {
+    const td = document.createElement('td');
+    td.textContent = text;
+    if (className) td.className = className;
+    row.append(td);
+    return td;
+  };
+  cell(item.company || '—');
+  cell(item.role || '—');
+  cell(item.resume_name, 'tracked-name').title = item.resume_name;
+  const copyCell = document.createElement('td');
+  const copy = document.createElement('button');
+  copy.type = 'button';
+  copy.className = 'copy-btn';
+  copy.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 3.5v-.3A1.2 1.2 0 0 0 9.300 2H3.700A1.200 1.200 0 0 0 2.500 3.200v5.600A1.200 1.200 0 0 0 3.700 10h.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  copy.title = 'Copy resume name';
+  copy.addEventListener('click', () => copyText(item.resume_name, copy));
+  copyCell.append(copy);
+  row.append(copyCell);
+  cell(new Date(item.updated_at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}));
+  const actions = document.createElement('td');
+  actions.className = 'tracked-actions';
+  const open = document.createElement('button');
+  open.type = 'button';
+  open.textContent = 'Open';
+  open.addEventListener('click', () => openTrackedItem(item.application_id, open));
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'secondary';
+  remove.textContent = 'Remove';
+  remove.addEventListener('click', async () => {
+    const label = [item.company, item.role].filter(Boolean).join(' · ') || item.resume_name;
+    if (!await askConfirm({title: 'Remove from your tracker?', message: `"${label}" will be removed from your tracked applications.`, confirm: 'Remove', tone: 'danger'})) return;
+    try {
+      const response = await fetch(`/api/tracked/${item.application_id}`, {method: 'DELETE'});
+      if (!response.ok) throw new Error((await response.json()).detail || 'Could not remove it.');
+      trackedDrafts.forEach((entry, id) => { if (entry.application_id === item.application_id) trackedDrafts.delete(id); });
+      renderTrackLine();
+      trackedItems = trackedItems.filter(other => other.application_id !== item.application_id);
+      renderTracked();
+    } catch (error) {
+      $('tracked-status').textContent = error.message;
+    }
+  });
+  actions.append(open, remove);
+  row.append(actions);
+  return row;
+}
+
+function syncToggleAll() {
+  const groups = [...document.querySelectorAll('#tracked-list .tracked-group')];
+  $('tracked-toggle-all').textContent = groups.length && groups.every(g => g.open) ? 'Collapse all' : 'Expand all';
 }
 
 async function openTrackedItem(applicationId, button) {
@@ -236,10 +316,20 @@ async function openTrackedItem(applicationId, button) {
 $('track-toggle').addEventListener('click', () => setTracking(!userState.settings.tracking));
 $('tracked-tracking').addEventListener('change', event => setTracking(event.target.checked));
 $('tracked-close').addEventListener('click', () => $('tracked-dialog').close());
+$('tracked-x').addEventListener('click', () => $('tracked-dialog').close());
+$('tracked-search').addEventListener('input', () => renderTracked());
+$('tracked-toggle-all').addEventListener('click', () => {
+  const groups = [...document.querySelectorAll('#tracked-list .tracked-group')];
+  const open = !groups.every(g => g.open);
+  groups.forEach(g => { g.open = open; });
+  syncToggleAll();
+});
+$('tracked-list').addEventListener('toggle', syncToggleAll, true);
 $('open-tracked').addEventListener('click', event => {
   event.target.closest('.settings-menu').open = false;
   openTracked();
 });
+$('open-tracked-header').addEventListener('click', openTracked);
 $('download').addEventListener('click', () => saveDocument($('download'), false));
 $('download-word').addEventListener('click', () => saveDocument($('download-word'), true));
 
@@ -247,8 +337,17 @@ $('download-word').addEventListener('click', () => saveDocument($('download-word
 function renderCaption() {
   const box = $('resume-caption');
   const show = Boolean(currentResumeId && currentResume && currentPreviewKind === 'resume');
-  box.hidden = !show;
-  if (!show) return;
+  // Always visible so the layout never jumps; empty and disabled until a resume is showing.
+  box.classList.toggle('is-inactive', !show);
+  ['caption-company', 'caption-role'].forEach(id => { $(id).disabled = !show; });
+  if (!show) {
+    $('caption-name').textContent = currentPreviewKind === 'cover-letter' ? 'Cover letter' : 'No resume loaded';
+    $('caption-company').value = '';
+    $('caption-role').value = '';
+    $('caption-chip').hidden = true;
+    $('caption-note').textContent = '';
+    return;
+  }
   $('caption-name').textContent = currentResumeName || 'Untitled resume';
   // Do not overwrite a box the user is typing in.
   [['company', 'caption-company'], ['role', 'caption-role']].forEach(([field, id]) => {

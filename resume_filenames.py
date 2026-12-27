@@ -24,21 +24,13 @@ def filename_prefix(name: str, custom: str = "") -> str:
 
 def build_resume_filename(
     suggestion: str,
-    reserved_names: set[str] | None = None,
     kind: str = 'resume',
     prefix: str = '',
 ) -> str:
-    """A short, readable name; reserved names (other drafts in this session) get -2, -3, ... suffixes."""
+    """A short, readable name. Drafts are told apart by their ids, so no counter is added here; a file that
+    already exists in the user's save folder is handled when it is written (static/folder.js, freeFileName)."""
     label = re.sub(r"[^A-Za-z0-9-]", "", suggestion)
     label = re.sub(r"-+", "-", label).strip("-")[:7] or "Resume"
-    kind_suffix = '-CL' if kind == 'cover-letter' else ''
-    reserved = reserved_names or set()
-    collision_number = 1
-    while True:
-        collision_suffix = "" if collision_number == 1 else f"-{collision_number}"
-        suffix = f"{kind_suffix}{collision_suffix}"
-        label_length = max(3, MAX_FILENAME_LENGTH - len(prefix) - len(suffix) - len(PDF_EXTENSION))
-        filename = f"{prefix}{label[:label_length]}{suffix}{PDF_EXTENSION}"
-        if filename not in reserved:
-            return filename
-        collision_number += 1
+    suffix = '-CL' if kind == 'cover-letter' else ''
+    label_length = max(3, MAX_FILENAME_LENGTH - len(prefix) - len(suffix) - len(PDF_EXTENSION))
+    return f"{prefix}{label[:label_length]}{suffix}{PDF_EXTENSION}"

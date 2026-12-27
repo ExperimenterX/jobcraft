@@ -136,12 +136,27 @@ def _extract_json(text: str) -> str:
     return text[start:end + 1]
 
 
-def _complete_openai(config: AIConfig, system_prompt: str, user_json: str, label: str) -> str:
+def _split_for_cache(system_prompt: str, user_json: str, cache_prefix: str) -> tuple[str, str]:
+    """Moves the unchanging part of the input (the master profile) into the system message.
+
+    OpenAI-style engines reuse a repeated start of the prompt, but measured on a real engine they only reused the
+    first message (about 20% of the request) when the profile sat in the user message, and 99% of it when the
+    profile joined the system message. The prompt text itself is untouched; the profile is simply appended.
+    """
+    if cache_prefix and user_json.startswith(cache_prefix) and user_json[len(cache_prefix):len(cache_prefix) + 1] == ',':
+        stable = cache_prefix + '}'
+        rest = '{' + user_json[len(cache_prefix) + 1:]
+        return f'{system_prompt}\n\nThe unchanging input fields for this request, as JSON:\n{stable}', rest
+    return system_prompt, user_json
+
+
+def _complete_openai(config: AIConfig, system_prompt: str, user_json: str, label: str, cache_prefix: str = '') -> str:
     from openai import OpenAI
     client = OpenAI(api_key=config.api_key, base_url=config.base_url) if config.base_url else OpenAI(api_key=config.api_key)
+    system_message, user_message = _split_for_cache(system_prompt, user_json, cache_prefix)
     response = client.chat.completions.create(
         model=config.model,
-        messages=[{'role': 'system', 'content': system_prompt}, {'role': 'user', 'content': user_json}],
+        messages=[{'role': 'system', 'content': system_message}, {'role': 'user', 'content': user_message}],
         response_format={'type': 'json_object'},
     )
     choice = response.choices[0]
@@ -150,20 +165,31 @@ def _complete_openai(config: AIConfig, system_prompt: str, user_json: str, label
     if choice.finish_reason != 'stop':
         raise RuntimeError(f'{label.capitalize()} did not finish normally: {choice.finish_reason}')
     usage = response.usage
-    logger.info('%s completed (provider=%s, model=%s, prompt_tokens=%s, completion_tokens=%s)', label.capitalize(),
-                config.provider, response.model, usage.prompt_tokens if usage else None, usage.completion_tokens if usage else None)
+    # OpenAI-compatible engines (Groq, OpenAI, Gemini) cache automatically when the start of the prompt repeats;
+    # they report how much of it was reused.
+    details = getattr(usage, 'prompt_tokens_details', None) if usage else None
+    cached = getattr(details, 'cached_tokens', None) if details else None
+    logger.info('%s completed (provider=%s, model=%s, prompt_tokens=%s, cached_tokens=%s, completion_tokens=%s)', label.capitalize(),
+                config.provider, response.model, usage.prompt_tokens if usage else None, cached, usage.completion_tokens if usage else None)
     return choice.message.content
 
 
-def _complete_anthropic(config: AIConfig, system_prompt: str, user_json: str, label: str) -> str:
+def _complete_anthropic(config: AIConfig, system_prompt: str, user_json: str, label: str, cache_prefix: str = '') -> str:
     import httpx
+    # Claude only caches what it is told to: the unchanging start of the request is marked, the rest is not.
+    content: Any = user_json
+    if cache_prefix and user_json.startswith(cache_prefix) and len(user_json) > len(cache_prefix):
+        content = [
+            {'type': 'text', 'text': cache_prefix, 'cache_control': {'type': 'ephemeral'}},
+            {'type': 'text', 'text': user_json[len(cache_prefix):]},
+        ]
     response = httpx.post(
         f"{(config.base_url or 'https://api.anthropic.com').rstrip('/')}/v1/messages",
         headers={'x-api-key': config.api_key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json'},
         json={
             'model': config.model, 'max_tokens': 8192,
             'system': system_prompt + '\n\nReturn only one JSON object and nothing else.',
-            'messages': [{'role': 'user', 'content': user_json}],
+            'messages': [{'role': 'user', 'content': content}],
         },
         timeout=180,
     )
@@ -180,17 +206,22 @@ def _complete_anthropic(config: AIConfig, system_prompt: str, user_json: str, la
     if not text.strip():
         raise RuntimeError(f'The model returned an empty {label}.')
     usage = data.get('usage', {})
-    logger.info('%s completed (provider=%s, model=%s, input_tokens=%s, output_tokens=%s)', label.capitalize(),
-                config.provider, config.model, usage.get('input_tokens'), usage.get('output_tokens'))
+    logger.info('%s completed (provider=%s, model=%s, input_tokens=%s, cache_read_tokens=%s, cache_write_tokens=%s, output_tokens=%s)',
+                label.capitalize(), config.provider, config.model, usage.get('input_tokens'),
+                usage.get('cache_read_input_tokens'), usage.get('cache_creation_input_tokens'), usage.get('output_tokens'))
     return _extract_json(text)
 
 
-def complete_json(system_prompt: str, user_json: str, label: str) -> str:
-    """One JSON-mode request to whichever engine this request selected."""
+def complete_json(system_prompt: str, user_json: str, label: str, cache_prefix: str = '') -> str:
+    """One JSON-mode request to whichever engine this request selected.
+
+    `cache_prefix` is the part at the very start of `user_json` that stays the same between requests
+    (the master profile). Leave it empty for requests that should not be cached.
+    """
     config = active()
     if config.kind == 'anthropic':
-        return _complete_anthropic(config, system_prompt, user_json, label)
-    return _complete_openai(config, system_prompt, user_json, label)
+        return _complete_anthropic(config, system_prompt, user_json, label, cache_prefix)
+    return _complete_openai(config, system_prompt, user_json, label, cache_prefix)
 
 
 def model_name() -> str:

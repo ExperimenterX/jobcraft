@@ -98,18 +98,22 @@ function engineName(id) {
     const kind = providerInfo?.byok_kinds.find(item => item.id === saved.kind);
     return `Your own ${kind?.label || ''} key${saved.model ? ` (${saved.model})` : ''}`.replace('  ', ' ');
   }
-  return 'Built-in engine';
+  // Show what is really answering: the engine and its model, e.g. "Groq · openai/gpt-oss-120b".
+  const hosted = providerInfo?.hosted.find(item => item.id === id);
+  return hosted ? `Built-in engine · ${hosted.label} · ${hosted.model}` : 'Built-in engine';
 }
 
 // Two choices only: the ready-made engine, or your own key (provider and model are chosen inside).
 function renderEngineChooser(container, onChange = () => {}) {
   const builtIn = builtInProvider();
-  const model = providerInfo.hosted.find(item => item.id === builtIn)?.model;
+  const builtInInfo = providerInfo.hosted.find(item => item.id === builtIn);
+  const model = builtInInfo?.model;
+  const label = builtInInfo?.label;
   const usingOwn = userState.settings.provider === 'byok';
   const cards = [
     {
       id: 'builtin', title: 'Built-in engine', disabled: !builtIn, selected: !usingOwn && Boolean(builtIn),
-      text: builtIn ? `Ready to use, nothing to set up. Model: ${model}.` : 'Not available on this server. Bring your own key instead.',
+      text: builtIn ? `Ready to use, nothing to set up. You would be using ${label}, model ${model}.` : 'Not available on this server. Bring your own key instead.',
     },
     {
       id: 'byok', title: 'Bring your own key', disabled: false, selected: usingOwn,
